@@ -1800,4 +1800,10 @@ button.size-btn {
         font-size: 16px;
         margin-top: 16px;
     }
+
+    .size-table th,
+    .size-table td {
+        padding: 6px 3px;
+        font-size: 13px;
+    }
 }
