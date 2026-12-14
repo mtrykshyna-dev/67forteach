@@ -1669,3 +1669,135 @@ button.size-btn {
         height: auto;
     }
 }
+
+@media (max-width: 600px) {
+    .logo-container {
+        padding: 12px 0 4px;
+    }
+
+    .logo img {
+        max-height: 44px;
+    }
+
+    .menu {
+        padding: 6px 12px 12px;
+    }
+
+    .layout_menu > ul > li:has(.mini_logo) {
+        display: none;
+    }
+
+    .layout_menu > ul {
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 10px 4px;
+    }
+
+    .catalog {
+        padding: 6px 12px;
+    }
+
+    .main > a,
+    .catalog a {
+        font-size: 15px;
+    }
+
+    .layout_menu > ul > li > a {
+        padding: 8px 6px;
+    }
+
+    .layout_menu > ul > li.icon-item {
+        margin-left: 0 !important;
+    }
+
+    .section_1 img {
+        min-width: 100%;
+        max-width: 100%;
+        height: 210px;
+        object-fit: cover;
+    }
+
+    .slider img {
+        height: 170px;
+        object-fit: cover;
+    }
+
+    .product-grid {
+        gap: 12px;
+    }
+
+    .product-grid article {
+        padding: 10px;
+    }
+
+    .product-grid .type {
+        min-height: 36px;
+        margin: 10px 0 8px;
+    }
+
+    .type a {
+        font-size: 15px;
+    }
+
+    .cost {
+        font-size: 16px;
+        margin-bottom: 10px;
+    }
+
+    .product-grid .buttom_1 {
+        display: none;
+    }
+
+    .product-grid .buttom_2 {
+        margin-top: auto;
+    }
+
+    .card-container {
+        padding: 0 20px;
+        gap: 12px;
+    }
+
+    .recent-card {
+        text-align: center;
+    }
+
+    .recent-name {
+        min-height: 40px;
+        font-size: 15px;
+        line-height: 20px;
+    }
+
+    .recent-card .btn {
+        margin-top: auto;
+    }
+
+    footer:has(.footer-column) {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px 16px;
+        padding: 40px 20px;
+        margin: 30px auto 0;
+    }
+
+    .footer-column:nth-child(n+3) {
+        grid-column: span 2;
+    }
+
+    .footer-column h3 {
+        font-size: 16px;
+        text-transform: uppercase;
+        margin-bottom: 12px;
+    }
+
+    .footer-column p,
+    .footer-column p a {
+        font-size: 15px;
+        line-height: 1.3;
+        margin-bottom: 8px;
+    }
+
+    .footer-column p strong {
+        font-size: 16px;
+        margin-top: 16px;
+    }
+}
