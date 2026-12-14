@@ -121,13 +121,6 @@
     background: #2a2a2a;
 }
 
-.suggest-item img {
-    width: 36px;
-    height: 44px;
-    object-fit: cover;
-    background: #fff;
-}
-
 .suggest-name,
 .suggest-price,
 .suggest-empty {
@@ -168,6 +161,7 @@
 
 .product-grid article {
     transition: border-color 0.2s;
+    min-width: 0;
 }
 
 .product-grid article:hover {
@@ -176,11 +170,6 @@
 
 .article_info {
     flex: 1;
-}
-
-.article_img img {
-    aspect-ratio: 257 / 316;
-    object-fit: contain;
 }
 
 .type {
@@ -308,9 +297,6 @@
 
 .recent-card .placeholder img {
     width: 100%;
-    height: 226px;
-    object-fit: contain;
-    background: #fff;
     display: block;
 }
 
@@ -395,10 +381,6 @@
 .thumbnails img:hover {
     border-color: #fff;
     opacity: 1;
-}
-
-.main-image {
-    background: #fff;
 }
 
 .size-chart {
@@ -674,12 +656,15 @@ button.size-btn {
 
 .similar .product-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 30px;
     width: 100%;
 }
 
 .similar article {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
     background-color: #121212;
     border: 1px solid #252525;
     border-radius: 6px;
@@ -1023,10 +1008,6 @@ button.size-btn {
 }
 
 .cart-img img {
-    width: 90px;
-    height: 110px;
-    object-fit: cover;
-    background: #fff;
     display: block;
 }
 
@@ -1238,13 +1219,6 @@ button.size-btn {
     gap: 12px;
     padding: 8px 0;
     border-bottom: 1px solid #222;
-}
-
-.order-items img {
-    width: 50px;
-    height: 60px;
-    object-fit: cover;
-    background: #fff;
 }
 
 .order-items span {
@@ -1493,7 +1467,11 @@ button.size-btn {
     }
 
     .card-container {
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .card-container > .card {
+        min-width: 0;
     }
 
     .categories-grid > a > img {
@@ -1618,7 +1596,7 @@ button.size-btn {
     }
 
     .cart-item {
-        grid-template-columns: 80px 1fr 36px;
+        grid-template-columns: 80px 1fr auto;
         grid-template-areas:
             "img info remove"
             "img qty total";
@@ -1630,11 +1608,6 @@ button.size-btn {
     .cart-item .qty { grid-area: qty; justify-self: start; }
     .cart-line-total { grid-area: total; }
     .cart-remove { grid-area: remove; }
-
-    .cart-img img {
-        width: 80px;
-        height: 96px;
-    }
 
     .features,
     .advisor-fields {
@@ -1653,10 +1626,46 @@ button.size-btn {
     .footer-column {
         flex: 1 1 100%;
     }
+
+    .info-table th,
+    .info-table td {
+        padding: 8px;
+        font-size: 14px;
+    }
 }
 
-.article_img img[src$=".jpg"],
-.main-image[src$=".jpg"],
-.thumbnails img[src$=".jpg"] {
+.article_img img:not(.icon),
+.recent-card .placeholder img,
+.main-image,
+.thumbnails img,
+.cart-img img,
+.order-items img,
+.suggest-item img {
+    aspect-ratio: 1 / 1;
+    height: auto;
+    object-fit: contain;
     background: #fff;
+}
+
+.main-image {
+    width: 100%;
+}
+
+.cart-img img {
+    width: 90px;
+}
+
+.order-items img {
+    width: 50px;
+}
+
+.suggest-item img {
+    width: 40px;
+}
+
+@media (max-width: 600px) {
+    .cart-img img {
+        width: 80px;
+        height: auto;
+    }
 }

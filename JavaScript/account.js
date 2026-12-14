@@ -1,15 +1,25 @@
+function isEmail(text) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(text);
+}
 
 function fillCitySelect(citySelect, branchSelect, city, branch) {
-    Object.keys(CITIES).forEach(function (c) {
-        const opt = document.createElement('option');
-        opt.value = c; opt.textContent = c;
-        citySelect.appendChild(opt);
-    });
-    function fillBranches() {
-        const list = CITIES[citySelect.value] || [];
-        branchSelect.innerHTML = '<option value="">' + (list.length ? 'Оберіть відділення' : 'Спочатку оберіть місто') + '</option>' +
-            list.map(function (b) { return '<option value="' + b + '">Відділення ' + b + '</option>'; }).join('');
+    for (const name in CITIES) {
+        citySelect.innerHTML += '<option value="' + name + '">' + name + '</option>';
     }
+
+    function fillBranches() {
+        const list = CITIES[citySelect.value];
+        if (!list) {
+            branchSelect.innerHTML = '<option value="">Спочатку оберіть місто</option>';
+            return;
+        }
+        let html = '<option value="">Оберіть відділення</option>';
+        for (let i = 0; i < list.length; i++) {
+            html += '<option value="' + list[i] + '">Відділення ' + list[i] + '</option>';
+        }
+        branchSelect.innerHTML = html;
+    }
+
     citySelect.addEventListener('change', fillBranches);
     citySelect.value = city || '';
     fillBranches();
@@ -21,17 +31,21 @@ document.addEventListener('DOMContentLoaded', function () {
     const profileSection = document.getElementById('profileSection');
     const loginForm = document.getElementById('loginForm');
     const registerForm = document.getElementById('registerForm');
-    const isEmail = function (v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v); };
+    const profileForm = document.getElementById('profileForm');
+    let citiesFilled = false;
 
     function showError(form, text) {
-        const err = form.querySelector('.form-error');
-        err.textContent = text;
-        err.hidden = !text;
+        const error = form.querySelector('.form-error');
+        error.textContent = text;
+        error.hidden = !text;
     }
 
     document.querySelectorAll('.auth-tab').forEach(function (tab) {
         tab.addEventListener('click', function () {
-            document.querySelectorAll('.auth-tab').forEach(function (t) { t.classList.toggle('active', t === tab); });
+            document.querySelectorAll('.auth-tab').forEach(function (t) {
+                t.classList.remove('active');
+            });
+            tab.classList.add('active');
             loginForm.hidden = tab.dataset.tab !== 'login';
             registerForm.hidden = tab.dataset.tab !== 'register';
         });
@@ -41,23 +55,49 @@ document.addEventListener('DOMContentLoaded', function () {
         e.preventDefault();
         const email = loginForm.email.value;
         const password = loginForm.password.value;
-        if (!isEmail(email)) return showError(loginForm, 'Введіть правильний e-mail');
-        if (!password) return showError(loginForm, 'Введіть пароль');
-        const result = loginUser(email, password);
-        if (!result.ok) return showError(loginForm, result.message);
+        if (!isEmail(email)) {
+            showError(loginForm, 'Введіть правильний e-mail');
+            return;
+        }
+        if (!password) {
+            showError(loginForm, 'Введіть пароль');
+            return;
+        }
+        const error = loginUser(email, password);
+        if (error) {
+            showError(loginForm, error);
+            return;
+        }
         showToast('Ви увійшли в акаунт');
         render();
     });
 
     registerForm.addEventListener('submit', function (e) {
         e.preventDefault();
-        const f = registerForm;
-        if (f.elements.namedItem('name').value.trim().length < 2) return showError(f, 'Введіть ім’я');
-        if (!isEmail(f.email.value)) return showError(f, 'Введіть правильний e-mail');
-        if (f.password.value.length < 6) return showError(f, 'Пароль має містити щонайменше 6 символів');
-        if (f.password.value !== f.password2.value) return showError(f, 'Паролі не збігаються');
-        const result = registerUser(f.elements.namedItem('name').value, f.email.value, f.password.value);
-        if (!result.ok) return showError(f, result.message);
+        const name = registerForm.elements.namedItem('name').value;
+        const email = registerForm.email.value;
+        const password = registerForm.password.value;
+        if (name.trim().length < 2) {
+            showError(registerForm, 'Введіть ім’я');
+            return;
+        }
+        if (!isEmail(email)) {
+            showError(registerForm, 'Введіть правильний e-mail');
+            return;
+        }
+        if (password.length < 6) {
+            showError(registerForm, 'Пароль має містити щонайменше 6 символів');
+            return;
+        }
+        if (password !== registerForm.password2.value) {
+            showError(registerForm, 'Паролі не збігаються');
+            return;
+        }
+        const error = registerUser(name, email, password);
+        if (error) {
+            showError(registerForm, error);
+            return;
+        }
         showToast('Акаунт створено');
         render();
     });
@@ -68,13 +108,13 @@ document.addEventListener('DOMContentLoaded', function () {
         render();
     });
 
-    const profileForm = document.getElementById('profileForm');
-    let citiesFilled = false;
-
     profileForm.addEventListener('submit', function (e) {
         e.preventDefault();
         const name = profileForm.elements.namedItem('name').value.trim();
-        if (name.length < 2) { showToast('Вкажіть ім’я'); return; }
+        if (name.length < 2) {
+            showToast('Вкажіть ім’я');
+            return;
+        }
         updateUser({
             name: name,
             phone: profileForm.phone.value.trim(),
@@ -86,26 +126,30 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     function renderOrders(user) {
-        const orders = ordersForEmail(user.email);
         const box = document.getElementById('ordersList');
-        if (!orders.length) {
+        const orders = getOrders().filter(function (o) { return o.customer.email === user.email; });
+        if (orders.length === 0) {
             box.innerHTML = '<p class="muted">Замовлень поки немає. <a href="index_3.html">До каталогу →</a></p>';
             return;
         }
-        box.innerHTML = orders.map(function (o) {
-            const items = o.items.map(function (i) {
-                return escapeHtml(i.name) + ' (' + i.size + ') × ' + i.qty;
-            }).join(', ');
-            return '<div class="order-card">' +
+        let html = '';
+        for (let i = 0; i < orders.length; i++) {
+            const o = orders[i];
+            const items = [];
+            for (let j = 0; j < o.items.length; j++) {
+                items.push(o.items[j].name + ' (' + o.items[j].size + ') × ' + o.items[j].qty);
+            }
+            html += '<div class="order-card">' +
                 '<div class="order-head">' +
                     '<a href="thanks.html?order=' + o.number + '"><b>№ ' + o.number + '</b></a>' +
                     '<span class="order-status">' + o.status + '</span>' +
                 '</div>' +
                 '<p class="muted">' + new Date(o.date).toLocaleString('uk-UA') + '</p>' +
-                '<p>' + items + '</p>' +
+                '<p>' + items.join(', ') + '</p>' +
                 '<p><b>' + formatPrice(o.totals.total) + '</b></p>' +
             '</div>';
-        }).join('');
+        }
+        box.innerHTML = html;
     }
 
     function render() {
@@ -113,7 +157,9 @@ document.addEventListener('DOMContentLoaded', function () {
         authSection.hidden = !!user;
         profileSection.hidden = !user;
 
-        document.querySelectorAll('.account-link').forEach(function (a) { a.classList.toggle('logged-in', !!user); });
+        document.querySelectorAll('.account-link').forEach(function (link) {
+            link.classList.toggle('logged-in', !!user);
+        });
         if (!user) return;
 
         document.getElementById('userName').textContent = user.name;

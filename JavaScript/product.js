@@ -22,19 +22,21 @@ document.addEventListener('DOMContentLoaded', function () {
         '<a href="index.html">Головна</a> / <a href="index_3.html">Каталог</a> / ' +
         '<a href="' + catUrl + '">' + CATEGORIES[p.category] + '</a> / <span>' + escapeHtml(p.name) + '</span>';
 
-    const ownPhotos = p.gallery && p.gallery.length > 0;
-    const images = ownPhotos ? p.gallery : IMG_GALLERY;
+    const images = p.gallery;
     let current = 0;
     const mainImage = document.getElementById('mainImage');
     const thumbs = document.getElementById('thumbs');
 
-    const thumbIndexes = ownPhotos ? images.map(function (_, i) { return i; }).slice(0, 3) : [1, 2, 3];
-    thumbs.innerHTML = thumbIndexes.map(function (i) {
-        return '<img src="' + images[i] + '" alt="' + escapeHtml(p.name) + ', вид ' + (i + 1) + '" data-index="' + i + '" tabindex="0">';
-    }).join('');
+    let thumbsHtml = '';
+    for (let i = 0; i < images.length && i < 3; i++) {
+        thumbsHtml += '<img src="' + images[i] + '" alt="' + p.name + ', вид ' + (i + 1) + '" data-index="' + i + '">';
+    }
+    thumbs.innerHTML = thumbsHtml;
 
     function showImage(index) {
-        current = (index + images.length) % images.length;
+        if (index < 0) index = images.length - 1;
+        if (index >= images.length) index = 0;
+        current = index;
         mainImage.src = images[current];
         mainImage.alt = p.name;
         thumbs.querySelectorAll('img').forEach(function (t) {
@@ -44,9 +46,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
     thumbs.addEventListener('click', function (e) {
         if (e.target.dataset.index) showImage(Number(e.target.dataset.index));
-    });
-    thumbs.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter' && e.target.dataset.index) showImage(Number(e.target.dataset.index));
     });
     document.getElementById('prevImg').addEventListener('click', function () { showImage(current - 1); });
     document.getElementById('nextImg').addEventListener('click', function () { showImage(current + 1); });
@@ -62,47 +61,70 @@ document.addEventListener('DOMContentLoaded', function () {
     function renderRatingLine() {
         const count = getReviews(p.id).length;
         const avg = averageRating(p.id);
-        document.getElementById('ratingStars').textContent = count
-            ? 'Відгуки: ' + (avg ? starsText(avg) + ' ' : '') + '(' + count + ')'
-            : 'Відгуки: поки немає';
+        let text = 'Відгуки: поки немає';
+        if (count > 0 && avg > 0) {
+            text = 'Відгуки: ' + starsText(avg) + ' (' + count + ')';
+        } else if (count > 0) {
+            text = 'Відгуки: (' + count + ')';
+        }
+        document.getElementById('ratingStars').textContent = text;
     }
     renderRatingLine();
 
     let descHtml = '<h3>Опис:</h3><p>Колір: ' + p.color + '</p>';
-    Object.keys(p.details).forEach(function (k) {
-        descHtml += '<p>' + k + ': ' + p.details[k] + '</p>';
-    });
+    for (const key in p.details) {
+        descHtml += '<p>' + key + ': ' + p.details[key] + '</p>';
+    }
     document.getElementById('description').innerHTML = descHtml;
 
     const modelInfo = document.getElementById('modelInfo');
-    if (p.model) modelInfo.textContent = p.model;
-    else modelInfo.textContent = p.sizes === SIZES_ONE ? 'Універсальний розмір' : 'Модель має розмір S/36, її зріст 170 см';
+    if (p.model) {
+        modelInfo.textContent = p.model;
+    } else if (p.sizes === SIZES_ONE) {
+        modelInfo.textContent = 'Універсальний розмір';
+    } else {
+        modelInfo.textContent = 'Модель має розмір S/36, її зріст 170 см';
+    }
 
     const favBtn = document.getElementById('favToggle');
     function renderFav() {
-        const fav = isFavorite(p.id);
-        favBtn.textContent = fav ? '♥ В обраному' : '♡ Додати в обране';
-        favBtn.classList.toggle('active', fav);
-        favBtn.setAttribute('aria-pressed', fav);
+        if (isFavorite(p.id)) {
+            favBtn.textContent = '♥ В обраному';
+            favBtn.classList.add('active');
+        } else {
+            favBtn.textContent = '♡ Додати в обране';
+            favBtn.classList.remove('active');
+        }
     }
     favBtn.addEventListener('click', function () {
         const added = toggleFavorite(p.id);
         renderFav();
-        showToast(added ? 'Додано в обране' : 'Прибрано з обраного', added ? 'Переглянути →' : '', 'favorites.html');
+        if (added) {
+            showToast('Додано в обране', 'Переглянути →', 'favorites.html');
+        } else {
+            showToast('Прибрано з обраного');
+        }
     });
     renderFav();
 
-    let selectedSize = p.sizes.length === 1 ? p.sizes[0] : null;
+    let selectedSize = null;
+    if (p.sizes.length === 1) selectedSize = p.sizes[0];
     const sizeGrid = document.getElementById('sizeGrid');
     const sizeHint = document.getElementById('sizeHint');
     const sold = p.soldOut || [];
 
-    sizeGrid.innerHTML = p.sizes.map(function (s) {
-        const off = sold.includes(s);
-        return '<button type="button" role="radio" class="size-btn' + (off ? ' sold-out' : '') + (s === selectedSize ? ' selected' : '') + '"' +
-            ' data-size="' + s + '" aria-checked="' + (s === selectedSize) + '"' +
-            (off ? ' disabled title="Немає в наявності"' : '') + '>' + s + '</button>';
-    }).join('');
+    let sizesHtml = '';
+    for (let i = 0; i < p.sizes.length; i++) {
+        const s = p.sizes[i];
+        if (sold.includes(s)) {
+            sizesHtml += '<button type="button" class="size-btn sold-out" data-size="' + s + '" disabled title="Немає в наявності">' + s + '</button>';
+        } else if (s === selectedSize) {
+            sizesHtml += '<button type="button" class="size-btn selected" data-size="' + s + '">' + s + '</button>';
+        } else {
+            sizesHtml += '<button type="button" class="size-btn" data-size="' + s + '">' + s + '</button>';
+        }
+    }
+    sizeGrid.innerHTML = sizesHtml;
     if (p.sizes === SIZES_ONE) sizeGrid.classList.add('one-size');
 
     sizeGrid.addEventListener('click', function (e) {
@@ -111,7 +133,6 @@ document.addEventListener('DOMContentLoaded', function () {
         selectedSize = btn.dataset.size;
         sizeGrid.querySelectorAll('.size-btn').forEach(function (b) {
             b.classList.toggle('selected', b === btn);
-            b.setAttribute('aria-checked', b === btn);
         });
         sizeHint.classList.remove('error');
         sizeHint.innerHTML = 'Обрано розмір <b>' + selectedSize + '</b>' +
@@ -128,53 +149,73 @@ document.addEventListener('DOMContentLoaded', function () {
         sizeHint.classList.add('error');
         sizeHint.innerHTML = 'Будь ласка, оберіть розмір ☝ · <button type="button" class="link-btn" data-open-advisor>Підібрати розмір</button>';
         sizeGrid.classList.remove('shake');
-        void sizeGrid.offsetWidth;
-        sizeGrid.classList.add('shake');
+        setTimeout(function () { sizeGrid.classList.add('shake'); }, 10);
         sizeGrid.scrollIntoView({ behavior: 'smooth', block: 'center' });
         return false;
     }
 
     document.getElementById('addToCart').addEventListener('click', function () {
         if (!requireSize()) return;
-        addToCart(p.id, selectedSize, 1);
+        addToCart(p.id, selectedSize);
         showToast('«' + p.name + '», розмір ' + selectedSize + ' — у кошику', 'Перейти до кошика →', 'cart.html');
     });
 
     document.getElementById('buyOneClick').addEventListener('click', function (e) {
         e.preventDefault();
         if (!requireSize()) return;
-        addToCart(p.id, selectedSize, 1);
+        addToCart(p.id, selectedSize);
         window.location.href = 'form.html';
     });
 
-    function rangeText(r) { return r[0] + '–' + r[1] + ' см'; }
+    function rangeText(r) {
+        return r[0] + '–' + r[1] + ' см';
+    }
 
     function chartTableHtml(type) {
         const chart = SIZE_CHARTS[type];
-        const head = '<tr>' + chart.columns.map(function (c) { return '<th>' + c + '</th>'; }).join('') + '</tr>';
-        const body = chart.rows.map(function (r) {
-            if (type === 'shoes') return '<tr><td>' + r.size + '</td><td>' + r.foot + ' см</td></tr>';
-            return '<tr><td>' + r.size + '</td><td>' + rangeText(r.waist) + '</td><td>' + rangeText(r.hips) + '</td><td>' +
-                (type === 'jeans' ? r.intl : rangeText(r.chest)) + '</td></tr>';
-        }).join('');
-        return '<table class="size-table"><thead>' + head + '</thead><tbody>' + body + '</tbody></table>';
+        let html = '<table class="size-table"><thead><tr>';
+        for (let i = 0; i < chart.columns.length; i++) {
+            html += '<th>' + chart.columns[i] + '</th>';
+        }
+        html += '</tr></thead><tbody>';
+        for (let i = 0; i < chart.rows.length; i++) {
+            const r = chart.rows[i];
+            if (type === 'shoes') {
+                html += '<tr><td>' + r.size + '</td><td>' + r.foot + ' см</td></tr>';
+            } else if (type === 'jeans') {
+                html += '<tr><td>' + r.size + '</td><td>' + rangeText(r.waist) + '</td><td>' + rangeText(r.hips) + '</td><td>' + r.intl + '</td></tr>';
+            } else {
+                html += '<tr><td>' + r.size + '</td><td>' + rangeText(r.waist) + '</td><td>' + rangeText(r.hips) + '</td><td>' + rangeText(r.chest) + '</td></tr>';
+            }
+        }
+        return html + '</tbody></table>';
     }
 
     function recommendSize(type, m) {
         const rows = SIZE_CHARTS[type].rows;
         if (type === 'shoes') {
-            const row = rows.find(function (r) { return r.foot >= m.foot - 0.2; });
-            return row ? row.size : null;
+            for (let i = 0; i < rows.length; i++) {
+                if (rows[i].foot >= m.foot - 0.2) return rows[i].size;
+            }
+            return null;
         }
-        let index = 0;
-        const keys = type === 'clothes' ? ['waist', 'hips', 'chest'] : ['waist', 'hips'];
-        for (const k of keys) {
-            if (!m[k]) continue;
-            const i = rows.findIndex(function (r) { return m[k] <= r[k][1]; });
-            if (i === -1) return null;
-            index = Math.max(index, i);
+        let keys = ['waist', 'hips'];
+        if (type === 'clothes') keys = ['waist', 'hips', 'chest'];
+        let best = 0;
+        for (let k = 0; k < keys.length; k++) {
+            const key = keys[k];
+            if (!m[key]) continue;
+            let found = -1;
+            for (let i = 0; i < rows.length; i++) {
+                if (m[key] <= rows[i][key][1]) {
+                    found = i;
+                    break;
+                }
+            }
+            if (found === -1) return null;
+            if (found > best) best = found;
         }
-        return rows[index].size;
+        return rows[best].size;
     }
 
     function openSizeChart(startWithAdvisor) {
@@ -208,34 +249,36 @@ document.addEventListener('DOMContentLoaded', function () {
         advisorForm.addEventListener('submit', function (e) {
             e.preventDefault();
             const data = {};
-            new FormData(advisorForm).forEach(function (v, k) { data[k] = v ? Number(v) : 0; });
+            advisorForm.querySelectorAll('input').forEach(function (input) {
+                data[input.name] = Number(input.value);
+            });
             const size = recommendSize(type, data);
             if (!size) {
                 result.innerHTML = 'На жаль, у сітці немає підходящого розміру. Напишіть нам — допоможемо підібрати модель!';
                 return;
             }
-            const available = !sold.includes(size);
-            let note = '';
-            if (data.height && data.height >= 178 && type === 'jeans') note = ' Ваш зріст вище середнього — зверніть увагу на довжину штанин.';
-            if (data.height && data.height <= 160 && type === 'jeans') note = ' При вашому зрості джинси можуть бути задовгі — їх легко підшити.';
-            result.innerHTML = 'Рекомендуємо розмір <b>' + size + '</b>.' + note +
-                (available
-                    ? ' <button type="button" class="link-btn" id="chooseRecommended">Обрати ' + size + '</button>'
-                    : ' На жаль, зараз його немає в наявності.');
-            const choose = result.querySelector('#chooseRecommended');
-            if (choose) {
-                choose.addEventListener('click', function () {
-                    closeModal();
-                    const btn = sizeGrid.querySelector('[data-size="' + size + '"]');
-                    if (btn) btn.click();
-                });
+            let text = 'Рекомендуємо розмір <b>' + size + '</b>.';
+            if (type === 'jeans' && data.height >= 178) {
+                text += ' Ваш зріст вище середнього — зверніть увагу на довжину штанин.';
             }
+            if (type === 'jeans' && data.height && data.height <= 160) {
+                text += ' При вашому зрості джинси можуть бути задовгі — їх легко підшити.';
+            }
+            if (sold.includes(size)) {
+                result.innerHTML = text + ' На жаль, зараз його немає в наявності.';
+                return;
+            }
+            result.innerHTML = text + ' <button type="button" class="link-btn" id="chooseRecommended">Обрати ' + size + '</button>';
+            result.querySelector('#chooseRecommended').addEventListener('click', function () {
+                closeModal();
+                sizeGrid.querySelector('[data-size="' + size + '"]').click();
+            });
         });
     }
 
     document.getElementById('sizeChartBtn').addEventListener('click', function () { openSizeChart(false); });
     document.addEventListener('click', function (e) {
-        if (e.target.id === 'sizeAdvisorBtn' || e.target.hasAttribute('data-open-advisor')) openSizeChart(true);
+        if (e.target.hasAttribute('data-open-advisor')) openSizeChart(true);
     });
 
     const reviewCards = document.getElementById('reviewCards');
@@ -245,37 +288,59 @@ document.addEventListener('DOMContentLoaded', function () {
         const rated = ratedReviews(p.id);
         const votes = getVotes();
 
-        const counts = [0, 0, 0, 0, 0];
-        rated.forEach(function (r) { counts[r.rating - 1]++; });
-        document.getElementById('ratingBreakdown').innerHTML = [5, 4, 3, 2, 1].map(function (star) {
-            const percent = rated.length ? Math.round(counts[star - 1] / rated.length * 100) : 0;
-            return '<div class="rate-row">' +
+        const counts = [0, 0, 0, 0, 0, 0];
+        for (let i = 0; i < rated.length; i++) {
+            counts[rated[i].rating]++;
+        }
+        let breakdown = '';
+        for (let star = 5; star >= 1; star--) {
+            let percent = 0;
+            if (rated.length > 0) percent = Math.round(counts[star] / rated.length * 100);
+            breakdown += '<div class="rate-row">' +
                 '<span>' + '★'.repeat(star) + '</span>' +
                 '<div class="progress-bar"><div class="progress-fill" style="width: ' + percent + '%;"></div></div>' +
             '</div>';
-        }).join('');
+        }
+        document.getElementById('ratingBreakdown').innerHTML = breakdown;
 
-        const avg = averageRating(p.id);
-        document.getElementById('reviewsAverage').textContent = rated.length
-            ? 'Середня оцінка: ' + avg.toFixed(1) + ' з 5'
-            : 'Оцінок поки немає';
+        if (rated.length > 0) {
+            document.getElementById('reviewsAverage').textContent = 'Середня оцінка: ' + averageRating(p.id).toFixed(1) + ' з 5';
+        } else {
+            document.getElementById('reviewsAverage').textContent = 'Оцінок поки немає';
+        }
 
-        reviewCards.innerHTML = reviews.length ? reviews.map(function (r) {
-            const vote = votes[r.id];
-            const likes = (r.likes || 0) + (vote === 'like' ? 1 : 0);
-            const dislikes = (r.dislikes || 0) + (vote === 'dislike' ? 1 : 0);
-            return '<div class="review-card">' +
-                '<div class="review-header">' +
-                    '<span class="review-author">' + escapeHtml(r.author) + '</span>' +
-                    '<div class="review-actions">' +
-                        '<button type="button" class="action-like' + (vote === 'like' ? ' voted' : '') + '" data-vote="like" data-review="' + r.id + '">👍 ' + likes + '</button>' +
-                        '<button type="button" class="action-dislike' + (vote === 'dislike' ? ' voted' : '') + '" data-vote="dislike" data-review="' + r.id + '">👎 ' + dislikes + '</button>' +
+        if (reviews.length === 0) {
+            reviewCards.innerHTML = '<p class="no-reviews">Коментарів поки немає — напишіть перший!</p>';
+        } else {
+            let html = '';
+            for (let i = 0; i < reviews.length; i++) {
+                const r = reviews[i];
+                let likes = r.likes || 0;
+                let dislikes = r.dislikes || 0;
+                let likeClass = 'action-like';
+                let dislikeClass = 'action-dislike';
+                if (votes[r.id] === 'like') {
+                    likes++;
+                    likeClass += ' voted';
+                }
+                if (votes[r.id] === 'dislike') {
+                    dislikes++;
+                    dislikeClass += ' voted';
+                }
+                html += '<div class="review-card">' +
+                    '<div class="review-header">' +
+                        '<span class="review-author">' + escapeHtml(r.author) + '</span>' +
+                        '<div class="review-actions">' +
+                            '<button type="button" class="' + likeClass + '" data-vote="like" data-review="' + r.id + '">👍 ' + likes + '</button>' +
+                            '<button type="button" class="' + dislikeClass + '" data-vote="dislike" data-review="' + r.id + '">👎 ' + dislikes + '</button>' +
+                        '</div>' +
                     '</div>' +
-                '</div>' +
-                '<div class="review-rating">' + (r.rating ? starsText(r.rating) : "") + '<span class="review-date">' + new Date(r.date).toLocaleDateString('uk-UA') + '</span></div>' +
-                '<p class="review-text">' + escapeHtml(r.text) + '</p>' +
-            '</div>';
-        }).join('') : '<p class="no-reviews">Коментарів поки немає — напишіть перший!</p>';
+                    '<div class="review-rating">' + starsText(r.rating) + '<span class="review-date">' + new Date(r.date).toLocaleDateString('uk-UA') + '</span></div>' +
+                    '<p class="review-text">' + escapeHtml(r.text) + '</p>' +
+                '</div>';
+            }
+            reviewCards.innerHTML = html;
+        }
 
         renderRatingLine();
     }
@@ -302,7 +367,11 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     starButtons.forEach(function (b) {
         b.addEventListener('click', function () {
-            stars = stars === Number(b.dataset.star) ? 0 : Number(b.dataset.star);
+            if (stars === Number(b.dataset.star)) {
+                stars = 0;
+            } else {
+                stars = Number(b.dataset.star);
+            }
             paintStars(stars);
         });
         b.addEventListener('mouseenter', function () { paintStars(Number(b.dataset.star)); });
@@ -313,20 +382,30 @@ document.addEventListener('DOMContentLoaded', function () {
         e.preventDefault();
         const name = nameInput.value.trim();
         const text = textInput.value.trim();
-        let error = '';
-        if (name.length < 2) error = 'Вкажіть ваше ім’я';
-        else if (text.length < 3) error = 'Напишіть коментар';
-        reviewError.textContent = error;
-        reviewError.hidden = !error;
-        if (error) return;
+        if (name.length < 2) {
+            reviewError.textContent = 'Вкажіть ваше ім’я';
+            reviewError.hidden = false;
+            return;
+        }
+        if (text.length < 3) {
+            reviewError.textContent = 'Напишіть коментар';
+            reviewError.hidden = false;
+            return;
+        }
+        reviewError.hidden = true;
 
         addReview(p.id, {
             id: 'u' + Date.now(),
-            author: name, rating: stars, text: text,
-            date: new Date().toISOString().slice(0, 10), likes: 0, dislikes: 0
+            author: name,
+            rating: stars,
+            text: text,
+            date: new Date().toISOString().slice(0, 10),
+            likes: 0,
+            dislikes: 0
         });
         textInput.value = '';
-        stars = 0; paintStars(0);
+        stars = 0;
+        paintStars(0);
         renderReviews();
         showToast('Дякуємо! Коментар опубліковано');
     });
@@ -334,13 +413,10 @@ document.addEventListener('DOMContentLoaded', function () {
     renderReviews();
 
     const similarGrid = document.getElementById('similarGrid');
-    let similar = PRODUCTS.filter(function (x) { return x.category === p.category && x.id !== p.id; });
-    if (similar.length < 4) {
-        similar = similar.concat(
-            PRODUCTS.filter(function (x) { return x.category !== p.category && x.id !== p.id; })
-                .sort(function (a, b) { return b.popularity - a.popularity; })
-        );
-    }
-    similarGrid.innerHTML = similar.slice(0, 4).map(renderProductCard).join('');
+    const sameCategory = PRODUCTS.filter(function (x) { return x.category === p.category && x.id !== p.id; });
+    const otherCategory = PRODUCTS.filter(function (x) { return x.category !== p.category; });
+    otherCategory.sort(function (a, b) { return b.popularity - a.popularity; });
+    const similar = sameCategory.concat(otherCategory).slice(0, 4);
+    similarGrid.innerHTML = similar.map(renderProductCard).join('');
     bindCardActions(similarGrid);
 });

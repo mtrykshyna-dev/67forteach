@@ -1,72 +1,66 @@
-const slider = document.querySelector('.slider');
-
-function nextSlide(container, selector, step) {
-    const slides = container.querySelectorAll(selector);
-    if (slides.length === 0) {
-        return;
+function showSlide(slides, dots, index) {
+    for (let i = 0; i < slides.length; i++) {
+        slides[i].classList.toggle('active', i === index);
     }
-
-    const activeIndex = Array.from(slides).findIndex(function (slide) {
-        return slide.classList.contains('active');
-    });
-    const nextIndex = (activeIndex + (step || 1) + slides.length) % slides.length;
-
-    if (activeIndex !== -1) {
-        slides[activeIndex].classList.remove('active');
+    if (dots) {
+        for (let i = 0; i < dots.length; i++) {
+            dots[i].classList.toggle('active', i === index);
+        }
     }
-    slides[nextIndex].classList.add('active');
-    updateDots(container, nextIndex);
 }
 
-function addDots(container, selector) {
-    const slides = container.querySelectorAll(selector);
-    const dots = document.createElement('div');
-    dots.className = 'slider-dots';
-    slides.forEach(function (slide, i) {
+function activeIndex(slides) {
+    for (let i = 0; i < slides.length; i++) {
+        if (slides[i].classList.contains('active')) return i;
+    }
+    return 0;
+}
+
+const slider = document.querySelector('.slider');
+
+if (slider) {
+    const slides = slider.querySelectorAll('.slide');
+    const dotsBox = document.createElement('div');
+    dotsBox.className = 'slider-dots';
+    for (let i = 0; i < slides.length; i++) {
         const dot = document.createElement('button');
         dot.type = 'button';
         dot.setAttribute('aria-label', 'Слайд ' + (i + 1));
-        if (slide.classList.contains('active')) dot.classList.add('active');
-        dot.addEventListener('click', function (e) {
-            e.stopPropagation();
-            e.preventDefault();
-            slides.forEach(function (s) { s.classList.remove('active'); });
-            slides[i].classList.add('active');
-            updateDots(container, i);
+        dot.addEventListener('click', function () {
+            showSlide(slides, dots, i);
         });
-        dots.appendChild(dot);
-    });
-    container.after(dots);
-    container._dots = dots;
-}
+        dotsBox.appendChild(dot);
+    }
+    slider.after(dotsBox);
+    const dots = dotsBox.querySelectorAll('button');
+    showSlide(slides, dots, activeIndex(slides));
 
-function updateDots(container, index) {
-    if (!container._dots) return;
-    container._dots.querySelectorAll('button').forEach(function (d, i) {
-        d.classList.toggle('active', i === index);
-    });
-}
+    function nextSlide() {
+        const next = (activeIndex(slides) + 1) % slides.length;
+        showSlide(slides, dots, next);
+    }
 
-if (slider) {
-    addDots(slider, '.slide');
-
-    slider.addEventListener('click', function (event) {
-        event.preventDefault();
-        nextSlide(slider, '.slide', 1);
+    slider.addEventListener('click', function (e) {
+        e.preventDefault();
+        nextSlide();
     });
 
     let paused = false;
     slider.addEventListener('mouseenter', function () { paused = true; });
     slider.addEventListener('mouseleave', function () { paused = false; });
     setInterval(function () {
-        if (!paused) nextSlide(slider, '.slide', 1);
+        if (!paused) nextSlide();
     }, 5000);
 }
 
 const hero = document.querySelector('.section_1');
 
-if (hero && hero.querySelectorAll('.hero-slide').length > 1) {
-    setInterval(function () {
-        nextSlide(hero, '.hero-slide', 1);
-    }, 6000);
+if (hero) {
+    const heroSlides = hero.querySelectorAll('.hero-slide');
+    if (heroSlides.length > 1) {
+        setInterval(function () {
+            const next = (activeIndex(heroSlides) + 1) % heroSlides.length;
+            showSlide(heroSlides, null, next);
+        }, 6000);
+    }
 }

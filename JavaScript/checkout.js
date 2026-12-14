@@ -12,21 +12,25 @@ document.addEventListener('DOMContentLoaded', function () {
         return;
     }
 
-    Object.keys(CITIES).forEach(function (c) {
-        const opt = document.createElement('option');
-        opt.value = c; opt.textContent = c;
-        citySelect.appendChild(opt);
-    });
+    for (const name in CITIES) {
+        citySelect.innerHTML += '<option value="' + name + '">' + name + '</option>';
+    }
 
     function fillBranches() {
-        const list = CITIES[citySelect.value] || [];
-        branchSelect.innerHTML = '<option value="">' + (list.length ? 'Оберіть відділення' : 'Спочатку оберіть місто') + '</option>' +
-            list.map(function (b) { return '<option value="' + b + '">' + b + '</option>'; }).join('');
+        const list = CITIES[citySelect.value];
+        if (!list) {
+            branchSelect.innerHTML = '<option value="">Спочатку оберіть місто</option>';
+            return;
+        }
+        let html = '<option value="">Оберіть відділення</option>';
+        for (let i = 0; i < list.length; i++) {
+            html += '<option value="' + list[i] + '">' + list[i] + '</option>';
+        }
+        branchSelect.innerHTML = html;
     }
     citySelect.addEventListener('change', fillBranches);
 
-    function prefill() {
-        if (!user) return;
+    if (user) {
         form.elements.namedItem('name').value = user.name || '';
         form.email.value = user.email || '';
         form.phone.value = user.phone || '';
@@ -34,7 +38,6 @@ document.addEventListener('DOMContentLoaded', function () {
         fillBranches();
         branchSelect.value = user.branch || '';
     }
-    prefill();
 
     function deliveryType() {
         return form.querySelector('input[name="delivery"]:checked').value;
@@ -42,33 +45,41 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function toggleBranchFields() {
         const pickup = deliveryType() === 'pickup';
-        document.querySelectorAll('.branch-field').forEach(function (f) {
-            f.hidden = pickup;
-            if (pickup) clearError(f.querySelector('.control'));
+        document.querySelectorAll('.branch-field').forEach(function (field) {
+            field.hidden = pickup;
+            if (pickup) showError(field.querySelector('.control'), '');
         });
         const cashLabel = form.querySelector('input[name="cost"][value="cash"]').parentElement;
-        cashLabel.lastChild.textContent = pickup ? ' При отриманні в офісі' : ' При отриманні в відділенні';
+        if (pickup) {
+            cashLabel.lastChild.textContent = ' При отриманні в офісі';
+        } else {
+            cashLabel.lastChild.textContent = ' При отриманні в відділенні';
+        }
         renderSummary();
     }
-    form.querySelectorAll('input[name="delivery"]').forEach(function (r) {
-        r.addEventListener('change', toggleBranchFields);
+    form.querySelectorAll('input[name="delivery"]').forEach(function (radio) {
+        radio.addEventListener('change', toggleBranchFields);
     });
 
     function renderSummary() {
         const cart = getCart();
-        document.getElementById('summaryItems').innerHTML = cart.map(function (i) {
-            const p = getProduct(i.id);
-            if (!p) return '';
-            return '<li><img src="' + p.image + '" alt="">' +
-                '<span>' + escapeHtml(p.name) + '<br><small>Розмір ' + i.size + ' · ' + i.qty + ' шт.</small></span>' +
-                '<b>' + formatPrice(p.price * i.qty) + '</b></li>';
-        }).join('');
+        let html = '';
+        for (let i = 0; i < cart.length; i++) {
+            const p = getProduct(cart[i].id);
+            if (!p) continue;
+            html += '<li><img src="' + p.image + '" alt="">' +
+                '<span>' + p.name + '<br><small>Розмір ' + cart[i].size + ' · ' + cart[i].qty + ' шт.</small></span>' +
+                '<b>' + formatPrice(p.price * cart[i].qty) + '</b></li>';
+        }
+        document.getElementById('summaryItems').innerHTML = html;
 
         const t = calcTotals(deliveryType());
-        let rows = '<div><span>Товари</span><span>' + formatPrice(t.subtotal) + '</span></div>';
-        rows += '<div><span>Доставка</span><span>' + (t.delivery ? formatPrice(t.delivery) : 'безкоштовно') + '</span></div>';
-        rows += '<div class="total"><span>До сплати</span><span>' + formatPrice(t.total) + '</span></div>';
-        document.getElementById('summaryRows').innerHTML = rows;
+        let deliveryText = 'безкоштовно';
+        if (t.delivery > 0) deliveryText = formatPrice(t.delivery);
+        document.getElementById('summaryRows').innerHTML =
+            '<div><span>Товари</span><span>' + formatPrice(t.subtotal) + '</span></div>' +
+            '<div><span>Доставка</span><span>' + deliveryText + '</span></div>' +
+            '<div class="total"><span>До сплати</span><span>' + formatPrice(t.total) + '</span></div>';
     }
 
     function formatPhone(value) {
@@ -125,31 +136,27 @@ document.addEventListener('DOMContentLoaded', function () {
     function showError(el, message) {
         const field = el.closest('.field');
         const msg = field.querySelector('.error_massage');
-        field.classList.toggle('error', !!message);
-        if (el.classList.contains('control')) el.classList.toggle('error', !!message);
+        const hasError = message !== '';
+        field.classList.toggle('error', hasError);
+        if (el.classList.contains('control')) el.classList.toggle('error', hasError);
         msg.textContent = message;
-        msg.hidden = !message;
-        el.setAttribute('aria-invalid', !!message);
+        msg.hidden = !hasError;
     }
-
-    function clearError(el) { if (el) showError(el, ''); }
 
     function validateField(el) {
-        const check = validators[el.name];
-        if (!check) return true;
-        const message = check(el.value, el);
+        const message = validators[el.name](el.value, el);
         showError(el, message);
-        return !message;
+        return message === '';
     }
 
-    Object.keys(validators).forEach(function (name) {
+    for (const name in validators) {
         const el = form.elements.namedItem(name);
         el.addEventListener('blur', function () { validateField(el); });
         el.addEventListener('change', function () { validateField(el); });
         el.addEventListener('input', function () {
             if (el.closest('.field').classList.contains('error')) validateField(el);
         });
-    });
+    }
 
     form.addEventListener('reset', function () {
         setTimeout(function () {
@@ -168,52 +175,63 @@ document.addEventListener('DOMContentLoaded', function () {
         e.preventDefault();
 
         let firstInvalid = null;
-        Object.keys(validators).forEach(function (name) {
+        for (const name in validators) {
             const el = form.elements.namedItem(name);
             if (!validateField(el) && !firstInvalid) firstInvalid = el;
-        });
+        }
         if (firstInvalid) {
             firstInvalid.focus();
             firstInvalid.closest('.field').scrollIntoView({ behavior: 'smooth', block: 'center' });
             return;
         }
 
-        const email = form.email.value.trim().toLowerCase();
         const delivery = deliveryType();
-        const totals = calcTotals(delivery);
+        let city = citySelect.value;
+        let branch = branchSelect.value;
+        if (delivery === 'pickup') {
+            city = 'Київ';
+            branch = '';
+        }
+
+        const items = [];
+        const cart = getCart();
+        for (let i = 0; i < cart.length; i++) {
+            const p = getProduct(cart[i].id);
+            if (!p) continue;
+            items.push({ id: p.id, name: p.name, size: cart[i].size, qty: cart[i].qty, price: p.price, image: p.image });
+        }
 
         const order = {
             number: 'SS' + String(Date.now()).slice(-6) + Math.floor(Math.random() * 90 + 10),
             date: new Date().toISOString(),
             status: 'Прийнято',
-            items: getCart().filter(function (i) { return getProduct(i.id); }).map(function (i) {
-                const p = getProduct(i.id);
-                return { id: i.id, name: p.name, size: i.size, qty: i.qty, price: p.price, image: p.image };
-            }),
+            items: items,
             customer: {
                 name: form.elements.namedItem('name').value.trim(),
-                email: email,
+                email: form.email.value.trim().toLowerCase(),
                 phone: form.phone.value.trim(),
-                city: delivery === 'pickup' ? 'Київ' : citySelect.value,
-                branch: delivery === 'pickup' ? '' : branchSelect.value,
+                city: city,
+                branch: branch,
                 comment: form.comment.value.trim()
             },
             delivery: delivery,
             payment: form.querySelector('input[name="cost"]:checked').value,
-            totals: totals
+            totals: calcTotals(delivery)
         };
 
         saveOrder(order);
 
         if (user) {
+            let userCity = user.city;
+            if (!userCity && delivery === 'branch') userCity = city;
             updateUser({
                 phone: user.phone || order.customer.phone,
-                city: user.city || (delivery === 'branch' ? order.customer.city : ''),
-                branch: user.branch || order.customer.branch
+                city: userCity || '',
+                branch: user.branch || branch
             });
         }
 
-        clearCart();
+        setCart([]);
         window.location.href = 'thanks.html?order=' + order.number;
     });
 

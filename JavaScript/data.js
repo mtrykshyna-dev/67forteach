@@ -1,23 +1,7 @@
-
-
-const IMG_CARD = ['img/Group 32.png', 'img/pp-Photoroom 3.png'];
-const IMG_GALLERY = [
-    'img/Property 1=Frame 171.png',
-    'img/photo1.png',
-    'img/photo2.png',
-    'img/photo3.png',
-    'img/photo4.png',
-    'img/Property 1=Frame 173.png',
-    'img/Property 1=Component 83.png',
-    'img/Property 1=Component 86.png'
-];
-
 const CATEGORIES = {
     all:         'Усі товари',
     clothes:     'Одяг',
     new:         'Новинки',
-    outerwear:   'Верхній одяг',
-    sweatshirts: 'Світшоти',
     hoodies:     'Худі',
     tshirts:     'Футболки',
     tops:        'Топи',
@@ -31,7 +15,7 @@ const CATEGORIES = {
 };
 
 const CATEGORY_GROUPS = {
-    clothes: ['outerwear', 'sweatshirts', 'hoodies', 'tshirts', 'tops', 'dresses', 'jeans', 'skirts', 'shorts'],
+    clothes: ['hoodies', 'tshirts', 'tops', 'dresses', 'jeans', 'skirts', 'shorts'],
     bottoms: ['jeans', 'skirts', 'shorts']
 };
 
@@ -81,226 +65,178 @@ const SIZE_CHARTS = {
 
 const PRODUCTS = [
     {
-        id: 'flared-cross', name: 'Flared Jeans Cross', category: 'jeans',
+        id: 'flared-cross', name: 'Flared Jeans Black', category: 'jeans',
         price: 2199, color: 'чорний', sizes: SIZES_JEANS, soldOut: ['44'],
-        short: 'Клеш із хрестоподібними вставками',
+        short: 'Чорні джинси кльош з контрастною строчкою',
         details: {
-            'Фасон': 'клеш',
-            'Особливості': 'хрестоподібна вставка спереду та ззаду',
-            'Тип застібки': 'блискавка',
+            'Фасон': 'кльош',
+            'Особливості': 'контрастна світла строчка, ефект потертості',
+            'Тип застібки': 'ґудзик + блискавка',
             'Посадка': 'низька талія',
             'Шлевки для ременя': '☑',
             'Склад тканини': '75% бавовна, 23% поліестер, 2% еластан'
         },
         model: 'Модель має 36 розмір, її зріст 170 см',
-        isNew: false, popularity: 100, image: IMG_CARD[0]
+        isNew: false, popularity: 100,
+        image: 'img/products/jeans-flare-front-small.webp',
+        gallery: ['img/products/jeans-flare-front.webp', 'img/products/jeans-flare-back.webp']
     },
     {
-        id: 'bootcut', name: 'BootCut', category: 'jeans',
-        price: 2499, color: 'синій', sizes: SIZES_JEANS, soldOut: ['32'],
-        short: 'Класичний bootcut з потертостями',
-        details: { 'Фасон': 'bootcut', 'Посадка': 'середня талія', 'Тип застібки': 'ґудзик + блискавка', 'Склад тканини': '98% бавовна, 2% еластан' },
-        isNew: false, popularity: 95, image: IMG_CARD[1]
-    },
-    {
-        id: 'baggy-y2k', name: 'Baggy Y2K', category: 'jeans',
-        price: 1999, color: 'сірий', sizes: SIZES_JEANS,
-        short: 'Широкі джинси у стилі 2000-х',
-        details: { 'Фасон': 'baggy', 'Посадка': 'низька талія', 'Особливості': 'подвійні шлевки, широкі кишені', 'Склад тканини': '100% бавовна' },
-        isNew: true, popularity: 90, image: IMG_CARD[0]
-    },
-    {
-        id: 'straight-grunge', name: 'Straight Grunge', category: 'jeans',
-        price: 1799, color: 'чорний', sizes: SIZES_JEANS,
-        short: 'Прямі джинси з необробленим низом',
-        details: { 'Фасон': 'прямий', 'Посадка': 'висока талія', 'Особливості': 'необроблений край', 'Склад тканини': '99% бавовна, 1% еластан' },
-        isNew: false, popularity: 70, image: IMG_CARD[1]
-    },
-    {
-        id: 'skinny-rock', name: 'Skinny Rock', category: 'jeans',
-        price: 1599, color: 'чорний', sizes: SIZES_JEANS, soldOut: ['42', '44'],
-        short: 'Скінні з металевою фурнітурою',
-        details: { 'Фасон': 'скінні', 'Посадка': 'середня талія', 'Склад тканини': '92% бавовна, 6% поліестер, 2% еластан' },
-        isNew: false, popularity: 60, image: IMG_CARD[0]
+        id: 'baggy-y2k', name: 'Wide Jeans Stripe', category: 'jeans',
+        price: 1999, color: 'чорний', sizes: SIZES_JEANS,
+        short: 'Широкі джинси з лампасами у стилі 2000-х',
+        details: { 'Фасон': 'wide leg', 'Посадка': 'середня талія', 'Особливості': 'сірі лампаси з боків', 'Склад тканини': '100% бавовна' },
+        isNew: true, popularity: 90,
+        image: 'img/products/jeans-wide-front-small.webp',
+        gallery: ['img/products/jeans-wide-front.webp', 'img/products/jeans-wide-back.webp']
     },
 
     {
-        id: 'hoodie-cross', name: 'Hoodie Cross', category: 'tops',
-        price: 1899, color: 'чорний', sizes: SIZES_CLOTHES,
-        short: 'Худі з великим принтом-хрестом',
-        details: {
-            'Крій': 'oversize',
-            'Особливості': 'капюшон, кишеня-кенгуру, принт спереду',
-            'Склад тканини': '80% бавовна, 20% поліестер'
-        },
-        model: 'Вільний крій — беріть свій звичайний розмір',
-        isNew: true, popularity: 88,
-        image: 'img/hudi.jpg',
-        gallery: ['img/hudi.jpg']
+        id: 'hoodie-67', name: 'Zip Hoodie Iconic', category: 'hoodies',
+        price: 2099, color: 'чорний', sizes: SIZES_CLOTHES, soldOut: ['XS'],
+        short: 'Укорочене худі на блискавці з написом «Zero effort still iconic»',
+        details: { 'Крій': 'укорочений', 'Тип застібки': 'блискавка', 'Особливості': 'великий принт спереду, капюшон', 'Склад тканини': '70% бавовна, 30% поліестер' },
+        isNew: false, popularity: 75,
+        image: 'img/products/zip-hoodie-black-front-small.webp',
+        gallery: ['img/products/zip-hoodie-black-front.webp', 'img/products/zip-hoodie-black-back.webp']
     },
     {
-        id: 'hoodie-67', name: 'Oversize Hoodie 67', category: 'hoodies',
-        price: 2099, color: 'сірий', sizes: SIZES_CLOTHES, soldOut: ['XS'],
-        short: 'Тепле худі з принтом 67',
-        details: { 'Крій': 'oversize', 'Особливості': 'фліс усередині', 'Склад тканини': '70% бавовна, 30% поліестер' },
-        isNew: false, popularity: 75, image: IMG_CARD[0]
+        id: 'crewneck-basic', name: 'Zip Hoodie Fur', category: 'hoodies',
+        price: 2299, color: 'білий', sizes: SIZES_CLOTHES,
+        short: 'Біле худі на блискавці з хутром на капюшоні',
+        details: { 'Крій': 'укорочений', 'Тип застібки': 'блискавка', 'Особливості': 'штучне хутро на капюшоні, каліграфічний принт', 'Склад тканини': '85% бавовна, 15% поліестер' },
+        isNew: true, popularity: 55,
+        image: 'img/products/zip-hoodie-white-front-small.webp',
+        gallery: ['img/products/zip-hoodie-white-front.webp', 'img/products/zip-hoodie-white-back.webp']
     },
 
     {
-        id: 'sweatshirt-gothic', name: 'Sweatshirt Gothic', category: 'sweatshirts',
-        price: 1499, color: 'чорний', sizes: SIZES_CLOTHES,
-        short: 'Світшот з готичним написом',
-        details: { 'Крій': 'вільний', 'Склад тканини': '100% бавовна' },
-        isNew: false, popularity: 65, image: IMG_CARD[1]
-    },
-    {
-        id: 'crewneck-basic', name: 'Crewneck Basic', category: 'sweatshirts',
-        price: 1199, color: 'бежевий', sizes: SIZES_CLOTHES,
-        short: 'Базовий світшот на кожен день',
-        details: { 'Крій': 'прямий', 'Склад тканини': '85% бавовна, 15% поліестер' },
-        isNew: true, popularity: 55, image: IMG_CARD[0]
-    },
-
-    {
-        id: 'tee-six-seven', name: 'Tee Six Seven', category: 'tshirts',
-        price: 699, color: 'білий', sizes: SIZES_CLOTHES,
-        short: 'Футболка з логотипом SIX SEVEN',
-        details: { 'Крій': 'regular', 'Склад тканини': '100% бавовна' },
-        isNew: false, popularity: 85, image: IMG_CARD[1]
-    },
-    {
-        id: 'tee-cross', name: 'Tee Cross Print', category: 'tshirts',
-        price: 799, color: 'чорний', sizes: SIZES_CLOTHES,
-        short: 'Футболка з принтом-хрестом',
+        id: 'tee-six-seven', name: 'Tee ASAP', category: 'tshirts',
+        price: 699, color: 'чорний', sizes: SIZES_CLOTHES,
+        short: 'Чорна oversize футболка з принтом ASAP',
         details: { 'Крій': 'oversize', 'Склад тканини': '100% бавовна' },
-        isNew: true, popularity: 78, image: IMG_CARD[0]
+        isNew: false, popularity: 85,
+        image: 'img/products/tshirt-asap-front-small.webp',
+        gallery: ['img/products/tshirt-asap-front.webp', 'img/products/tshirt-asap-back.webp']
     },
     {
-        id: 'longsleeve-mesh', name: 'Longsleeve Mesh', category: 'tshirts',
+        id: 'tee-cross', name: 'Longsleeve Celebrities', category: 'tshirts',
         price: 899, color: 'чорний', sizes: SIZES_CLOTHES,
-        short: 'Лонгслів із сітки',
-        details: { 'Крій': 'приталений', 'Склад тканини': '95% поліамід, 5% еластан' },
-        isNew: false, popularity: 50, image: IMG_CARD[1]
+        short: 'Чорний лонгслів з графічним каліграфічним принтом',
+        details: { 'Крій': 'укорочений', 'Особливості': 'принт спереду та на рукаві, рукави-кльош', 'Склад тканини': '100% бавовна' },
+        isNew: true, popularity: 78,
+        image: 'img/products/longsleeve-celebrities-small.webp',
+        gallery: ['img/products/longsleeve-celebrities.webp', 'img/products/longsleeve-black-1.webp']
     },
 
     {
-        id: 'top-eyelet', name: 'Top Eyelet', category: 'tops',
-        price: 899, color: 'білий', sizes: SIZES_CLOTHES,
-        short: 'Майка з люверсами',
-        details: { 'Крій': 'прямий', 'Особливості': 'металеві люверси', 'Склад тканини': '100% бавовна' },
-        isNew: false, popularity: 72, image: IMG_CARD[0]
+        id: 'top-eyelet', name: 'Top Encoulage', category: 'tops',
+        price: 899, color: 'світло-сірий', sizes: SIZES_CLOTHES,
+        short: 'Топ з коміром-капюшоном і принтом',
+        details: { 'Крій': 'приталений', 'Особливості': 'комір-капюшон на шнурку, принт спереду', 'Склад тканини': '95% бавовна, 5% еластан' },
+        isNew: false, popularity: 72,
+        image: 'img/products/top-white-front-small.webp',
+        gallery: ['img/products/top-white-front.webp', 'img/products/top-white-back.webp']
     },
     {
-        id: 'corset-top', name: 'Corset Top', category: 'tops',
-        price: 1099, color: 'чорний', sizes: SIZES_CLOTHES, soldOut: ['XL'],
-        short: 'Корсетний топ на шнурівці',
-        details: { 'Крій': 'приталений', 'Тип застібки': 'шнурівка', 'Склад тканини': '65% поліестер, 35% віскоза' },
-        isNew: true, popularity: 80, image: IMG_CARD[1]
+        id: 'corset-top', name: 'Top Union Jack', category: 'tops',
+        price: 1099, color: 'червоно-синій', sizes: SIZES_CLOTHES, soldOut: ['XL'],
+        short: 'Топ на бретелях з британським прапором і заклепками',
+        details: { 'Крій': 'приталений', 'Особливості': 'металеві заклепки, необроблений край', 'Склад тканини': '95% бавовна, 5% еластан' },
+        isNew: true, popularity: 80,
+        image: 'img/products/top-flag-front-small.webp',
+        gallery: ['img/products/top-flag-front.webp', 'img/products/top-flag-back.webp']
     },
 
     {
         id: 'slip-dress', name: 'Slip Dress Night', category: 'dresses',
         price: 1699, color: 'чорний', sizes: SIZES_CLOTHES,
-        short: 'Сукня-комбінація міді',
-        details: { 'Довжина': 'міді', 'Склад тканини': '100% віскоза' },
-        isNew: false, popularity: 68, image: IMG_CARD[0]
-    },
-    {
-        id: 'mini-lace', name: 'Mini Dress Lace', category: 'dresses',
-        price: 1499, color: 'чорний', sizes: SIZES_CLOTHES,
-        short: 'Міні-сукня з мереживом',
-        details: { 'Довжина': 'міні', 'Особливості': 'мереживні вставки', 'Склад тканини': '90% поліестер, 10% еластан' },
-        isNew: true, popularity: 62, image: IMG_CARD[1]
+        short: 'Довга чорна сукня на тонких бретелях',
+        details: { 'Довжина': 'максі', 'Особливості': 'тонкі бретелі', 'Склад тканини': '95% віскоза, 5% еластан' },
+        isNew: false, popularity: 68,
+        image: 'img/products/dress-black-1-small.webp',
+        gallery: ['img/products/dress-black-1.webp', 'img/products/dress-black-2.webp']
     },
 
     {
-        id: 'denim-maxi-skirt', name: 'Denim Maxi Skirt', category: 'skirts',
-        price: 1599, color: 'синій', sizes: SIZES_CLOTHES,
-        short: 'Джинсова спідниця максі з розрізом',
-        details: { 'Довжина': 'максі', 'Особливості': 'розріз спереду', 'Склад тканини': '100% бавовна' },
-        isNew: false, popularity: 66, image: IMG_CARD[0]
+        id: 'denim-maxi-skirt', name: 'Mini Skirt Studs', category: 'skirts',
+        price: 1299, color: 'чорний', sizes: SIZES_CLOTHES,
+        short: 'Чорна міні-спідниця з хрестами із заклепок',
+        details: { 'Довжина': 'міні', 'Особливості': 'складки, хрести з металевих заклепок', 'Склад тканини': '65% поліестер, 35% віскоза' },
+        isNew: false, popularity: 66,
+        image: 'img/products/skirt-studs-small.webp',
+        gallery: ['img/products/skirt-studs.webp', 'img/products/skirt-studs-blurry.webp']
     },
     {
-        id: 'mini-cargo-skirt', name: 'Mini Skirt Cargo', category: 'skirts',
-        price: 1199, color: 'сірий', sizes: SIZES_CLOTHES,
-        short: 'Міні-спідниця карго',
-        details: { 'Довжина': 'міні', 'Особливості': 'накладні кишені', 'Склад тканини': '100% бавовна' },
-        isNew: false, popularity: 58, image: IMG_CARD[1]
-    },
-
-    {
-        id: 'denim-shorts', name: 'Denim Shorts Raw', category: 'shorts',
-        price: 999, color: 'синій', sizes: SIZES_JEANS,
-        short: 'Джинсові шорти з необробленим краєм',
-        details: { 'Посадка': 'висока талія', 'Склад тканини': '100% бавовна' },
-        isNew: false, popularity: 54, image: IMG_CARD[0]
-    },
-    {
-        id: 'jorts-baggy', name: 'Jorts Baggy', category: 'shorts',
-        price: 1299, color: 'сірий', sizes: SIZES_JEANS,
-        short: 'Довгі широкі джинсові шорти',
-        details: { 'Посадка': 'низька талія', 'Довжина': 'до коліна', 'Склад тканини': '100% бавовна' },
-        isNew: true, popularity: 64, image: IMG_CARD[1]
+        id: 'mini-cargo-skirt', name: 'Mini Skirt Camo', category: 'skirts',
+        price: 1199, color: 'камуфляж', sizes: SIZES_CLOTHES,
+        short: 'Камуфляжна міні-спідниця з ременями',
+        details: { 'Довжина': 'міні', 'Особливості': 'складки, два ремені з люверсами', 'Склад тканини': '100% бавовна' },
+        isNew: false, popularity: 58,
+        image: 'img/products/skirt-camo-front-small.webp',
+        gallery: ['img/products/skirt-camo-front.webp', 'img/products/skirt-camo-back.webp']
     },
 
     {
-        id: 'denim-jacket-cross', name: 'Denim Jacket Cross', category: 'outerwear',
-        price: 2999, color: 'чорний', sizes: SIZES_CLOTHES,
-        short: 'Джинсова куртка з нашивками',
-        details: { 'Крій': 'oversize', 'Тип застібки': 'ґудзики', 'Склад тканини': '100% бавовна' },
-        isNew: true, popularity: 82, image: IMG_CARD[0]
-    },
-    {
-        id: 'leather-moto', name: 'Leather Jacket Moto', category: 'outerwear',
-        price: 3999, color: 'чорний', sizes: SIZES_CLOTHES, soldOut: ['XS', 'S'],
-        short: 'Косуха з екошкіри',
-        details: { 'Крій': 'приталений', 'Тип застібки': 'косою блискавкою', 'Склад тканини': '100% поліуретан (екошкіра)' },
-        isNew: false, popularity: 76, image: IMG_CARD[1]
+        id: 'denim-shorts', name: 'Denim Shorts Black', category: 'shorts',
+        price: 999, color: 'чорний', sizes: SIZES_JEANS,
+        short: 'Чорні джинсові шорти з ефектом потертості',
+        details: { 'Посадка': 'низька талія', 'Довжина': 'міні', 'Склад тканини': '98% бавовна, 2% еластан' },
+        isNew: false, popularity: 54,
+        image: 'img/products/shorts-front-small.webp',
+        gallery: ['img/products/shorts-front.webp', 'img/products/shorts-back.webp']
     },
 
     {
-        id: 'bag-mini-denim', name: 'Bag Cross Charm', category: 'accessories',
-        price: 1299, color: 'чорний', sizes: SIZES_ONE,
-        short: 'Сумка з підвіскою-хрестом',
+        id: 'bag-rings', name: 'Bag Rings', category: 'accessories',
+        price: 1399, color: 'чорний', sizes: SIZES_ONE,
+        short: 'Сумка-хобо з металевими кільцями на кишенях',
         details: {
             'Матеріал': 'екошкіра',
-            'Розмір': '32 × 24 × 12 см',
-            'Особливості': 'дві кишені на блискавках спереду, підвіска-хрест',
-            'Тип застібки': 'блискавка + декоративна пряжка'
+            'Особливості': 'дві накладні кишені з кільцями, заклепки на ручках',
+            'Тип застібки': 'блискавка'
         },
         model: 'Універсальний розмір',
-        isNew: true, popularity: 84,
-        image: 'img/bag.jpg',
-        gallery: ['img/bag.jpg']
+        isNew: true, popularity: 70,
+        image: 'img/products/bag-2-small.webp',
+        gallery: ['img/products/bag-2.webp', 'img/products/bag-1.webp']
     },
 
     {
-        id: 'sneakers-canvas', name: 'Zip High-Tops', category: 'shoes',
-        price: 2799, color: 'чорний', sizes: SIZES_SHOES, soldOut: ['41'],
-        short: 'Високі кеди на блискавках',
+        id: 'platform-boots', name: 'Platform Boots', category: 'shoes',
+        price: 3299, color: 'чорний', sizes: SIZES_SHOES,
+        short: 'Черевики на платформі з металевою фурнітурою',
         details: {
-            'Матеріал верху': 'натуральна шкіра',
-            'Підошва': 'гума, білий носок',
-            'Тип застібки': 'дві блискавки + шнурівка',
+            'Матеріал верху': 'екошкіра',
+            'Підошва': 'масивна платформа з металевою вставкою',
+            'Тип застібки': 'шнурівка'
+        },
+        model: 'Розмір відповідає довжині стопи — див. size chart',
+        isNew: true, popularity: 86,
+        image: 'img/products/platforms-1-front-small.webp',
+        gallery: ['img/products/platforms-1-front.webp', 'img/products/platforms-1-side.webp', 'img/products/platforms-1-back.webp']
+    },
+    {
+        id: 'canvas-high-tops', name: 'Canvas High-Tops', category: 'shoes',
+        price: 2299, color: 'чорний', sizes: SIZES_SHOES,
+        short: 'Текстильні кеди на масивній підошві',
+        details: {
+            'Матеріал верху': 'текстиль з необробленими швами',
+            'Підошва': 'гума, світлий носок',
+            'Тип застібки': 'шнурівка',
             'Висота': 'вище щиколотки'
         },
         model: 'Розмір відповідає довжині стопи — див. size chart',
-        isNew: true, popularity: 92,
-        image: 'img/shoes1 (1).jpg',
-        gallery: ['img/shoes1 (1).jpg', 'img/shoes1 (2).jpg']
+        isNew: false, popularity: 74,
+        image: 'img/products/sneakers-1-side-small.webp',
+        gallery: ['img/products/sneakers-1-side.webp', 'img/products/sneakers-1-front.webp', 'img/products/sneakers-1-back.webp']
     }
 ];
 
 const DEFAULT_REVIEWS = {
     'flared-cross': [
         { id: 'r1', author: 'Антоніна', rating: 5, text: 'Давно шукала ідеальні клеш джинси, і ці — просто знахідка! На мої параметри (ОТ 65, ОБ 94) розмір 36 ідеально підійшов.', date: '2026-10-02', likes: 12, dislikes: 0 },
-        { id: 'r2', author: 'Марія', rating: 4, text: 'Якість хороша, вставки виглядають круто. Трохи задовгі — довелося підшити.', date: '2026-10-18', likes: 5, dislikes: 1 }
-    ],
-    'bootcut': [
-        { id: 'r3', author: 'Софія', rating: 5, text: 'Сидять ідеально, тканина щільна, але тягнеться.', date: '2026-09-21', likes: 3, dislikes: 0 }
-    ],
-    'hoodie-cross': [
-        { id: 'r4', author: 'Даша', rating: 5, text: 'Дуже тепле і м’яке, принт не тріскається після прання.', date: '2026-11-01', likes: 2, dislikes: 0 }
+        { id: 'r2', author: 'Марія', rating: 4, text: 'Якість хороша, контрастна строчка виглядає круто. Трохи задовгі — довелося підшити.', date: '2026-10-18', likes: 5, dislikes: 1 }
     ]
 };
 

@@ -52,8 +52,8 @@
 
 .summary-items img {
     width: 56px;
-    height: 68px;
-    object-fit: cover;
+    height: 56px;
+    object-fit: contain;
     border-radius: 6px;
     background: #fff;
 }
@@ -75,15 +75,6 @@
     justify-content: space-between;
     gap: 16px;
     padding: 4px 0;
-}
-
-.summary-rows .discount {
-    color: #1a7f37;
-}
-
-.summary-rows .promo-warning {
-    color: #E42A11;
-    font-size: 15px;
 }
 
 .summary-rows .total {
@@ -115,6 +106,13 @@
     h1 {
         font-size: 32px;
         margin-top: 90px;
+    }
+
+    h1 a {
+        display: inline-block;
+        background-color: #ffffffcc;
+        padding: 8px 16px;
+        border-radius: 12px;
     }
 
     .form,

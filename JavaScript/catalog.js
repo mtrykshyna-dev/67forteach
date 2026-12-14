@@ -5,6 +5,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const title = document.getElementById('catalogTitle');
     const sortSelect = document.getElementById('sort');
     const sizeSelect = document.getElementById('size');
+    const priceSelect = document.getElementById('price');
 
     const category = CATEGORIES[getParam('cat')] ? getParam('cat') : 'all';
     const query = (getParam('q') || '').trim();
@@ -32,7 +33,11 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function render() {
         const size = sizeSelect.value;
+        const range = priceSelect.value.split('-');
+        const minPrice = Number(range[0]) || 0;
+        const maxPrice = Number(range[1]) || Infinity;
         const list = baseList.filter(function (p) {
+            if (p.price < minPrice || p.price > maxPrice) return false;
             if (!size) return true;
             return p.sizes.includes(size) && !(p.soldOut || []).includes(size);
         });
@@ -48,6 +53,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     sortSelect.addEventListener('change', render);
     sizeSelect.addEventListener('change', render);
+    priceSelect.addEventListener('change', render);
     bindCardActions(grid);
     render();
 });

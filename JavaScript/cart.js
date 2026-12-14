@@ -5,50 +5,66 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function render() {
         const cart = getCart();
-
         layout.hidden = cart.length === 0;
         empty.hidden = cart.length > 0;
 
-        itemsBox.innerHTML = cart.map(function (item, index) {
+        let html = '';
+        for (let i = 0; i < cart.length; i++) {
+            const item = cart[i];
             const p = getProduct(item.id);
-            if (!p) return '';
-            return '' +
+            if (!p) continue;
+            let minusDisabled = '';
+            let plusDisabled = '';
+            if (item.qty <= 1) minusDisabled = ' disabled';
+            if (item.qty >= 10) plusDisabled = ' disabled';
+            html +=
                 '<div class="cart-item">' +
-                    '<a href="' + productUrl(p) + '" class="cart-img"><img src="' + p.image + '" alt="' + escapeHtml(p.name) + '"></a>' +
+                    '<a href="' + productUrl(p) + '" class="cart-img"><img src="' + p.image + '" alt="' + p.name + '"></a>' +
                     '<div class="cart-info">' +
-                        '<a href="' + productUrl(p) + '" class="cart-name">' + escapeHtml(p.name) + '</a>' +
+                        '<a href="' + productUrl(p) + '" class="cart-name">' + p.name + '</a>' +
                         '<p class="muted">Розмір: ' + item.size + '</p>' +
                     '</div>' +
                     '<div class="qty">' +
-                        '<button type="button" data-minus="' + index + '" aria-label="Менше"' + (item.qty <= 1 ? ' disabled' : '') + '>−</button>' +
+                        '<button type="button" data-minus="' + i + '" aria-label="Менше"' + minusDisabled + '>−</button>' +
                         '<span>' + item.qty + '</span>' +
-                        '<button type="button" data-plus="' + index + '" aria-label="Більше"' + (item.qty >= 10 ? ' disabled' : '') + '>+</button>' +
+                        '<button type="button" data-plus="' + i + '" aria-label="Більше"' + plusDisabled + '>+</button>' +
                     '</div>' +
                     '<p class="cart-line-total">' + formatPrice(p.price * item.qty) + '</p>' +
-                    '<button type="button" class="cart-remove" data-remove="' + index + '" aria-label="Видалити">' +
+                    '<button type="button" class="cart-remove" data-remove="' + i + '" aria-label="Видалити">' +
                         '<img src="img/dashicons_no.png" alt="">' +
                     '</button>' +
                 '</div>';
-        }).join('');
+        }
+        itemsBox.innerHTML = html;
 
-        const t = calcTotals('branch');
+        const totals = calcTotals('branch');
         document.getElementById('sumCount').textContent = cartCount();
-        document.getElementById('sumSubtotal').textContent = formatPrice(t.subtotal);
-        document.getElementById('sumDelivery').textContent = t.delivery === 0 ? 'безкоштовно' : formatPrice(t.delivery);
-        document.getElementById('sumTotal').textContent = formatPrice(t.total);
+        document.getElementById('sumSubtotal').textContent = formatPrice(totals.subtotal);
+        if (totals.delivery === 0) {
+            document.getElementById('sumDelivery').textContent = 'безкоштовно';
+        } else {
+            document.getElementById('sumDelivery').textContent = formatPrice(totals.delivery);
+        }
+        document.getElementById('sumTotal').textContent = formatPrice(totals.total);
     }
 
     itemsBox.addEventListener('click', function (e) {
+        const button = e.target.closest('button');
+        if (!button) return;
         const cart = getCart();
-        const minus = e.target.closest('[data-minus]');
-        const plus = e.target.closest('[data-plus]');
-        const remove = e.target.closest('[data-remove]');
-        if (minus) changeCartQty(Number(minus.dataset.minus), cart[minus.dataset.minus].qty - 1);
-        if (plus) changeCartQty(Number(plus.dataset.plus), cart[plus.dataset.plus].qty + 1);
-        if (remove) removeFromCart(Number(remove.dataset.remove));
+        if (button.dataset.minus) {
+            const i = Number(button.dataset.minus);
+            changeCartQty(i, cart[i].qty - 1);
+        }
+        if (button.dataset.plus) {
+            const i = Number(button.dataset.plus);
+            changeCartQty(i, cart[i].qty + 1);
+        }
+        if (button.dataset.remove) {
+            removeFromCart(Number(button.dataset.remove));
+        }
+        render();
     });
-
-    document.addEventListener('cartchange', render);
 
     render();
 });

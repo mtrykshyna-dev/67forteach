@@ -4,15 +4,23 @@ document.addEventListener('DOMContentLoaded', function () {
     const info = document.getElementById('favInfo');
 
     function render() {
-        const list = getFavorites().map(getProduct).filter(Boolean);
-        grid.innerHTML = list.map(renderProductCard).join('');
-        empty.hidden = list.length > 0;
-        info.hidden = list.length === 0;
-        const sum = list.reduce(function (s, p) { return s + p.price; }, 0);
-        info.textContent = 'Збережено товарів: ' + list.length + ' на суму ' + formatPrice(sum);
+        const ids = getFavorites();
+        let html = '';
+        let count = 0;
+        let sum = 0;
+        for (let i = 0; i < ids.length; i++) {
+            const p = getProduct(ids[i]);
+            if (!p) continue;
+            html += renderProductCard(p);
+            count++;
+            sum += p.price;
+        }
+        grid.innerHTML = html;
+        empty.hidden = count > 0;
+        info.hidden = count === 0;
+        info.textContent = 'Збережено товарів: ' + count + ' на суму ' + formatPrice(sum);
     }
 
-    bindCardActions(grid);
-    grid.addEventListener('favchange', render);
+    bindCardActions(grid, render);
     render();
 });
